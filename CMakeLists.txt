@@ -13,6 +13,7 @@ option(DES_BUILD_SHARED "Build the des library as a shared library" OFF)
 option(DES_BUILD_CLI    "Build the descli command-line tool"          ON)
 option(DES_ENABLE_TRACE "Compile in the per-round trace hook"         OFF)
 option(DES_SANITIZE     "Build with AddressSanitizer + UBSan (gcc/clang)" OFF)
+option(DES_BUILD_ATTACK "Build the cryptanalysis demo tools"              ON)
 
 if(PROJECT_IS_TOP_LEVEL)
     option(DES_BUILD_TESTS "Build the test suite" ON)
@@ -86,6 +87,21 @@ if(DES_BUILD_CLI)
     if(WIN32)
         target_link_libraries(descli PRIVATE bcrypt)
     endif()
+endif()
+
+# ---------------------------------------------------------------------------
+# Cryptanalysis demo tools (educational)
+# ---------------------------------------------------------------------------
+if(DES_BUILD_ATTACK)
+    find_package(Threads REQUIRED)
+
+    add_executable(desattack attack/desattack.c cli/hex.c)
+    target_include_directories(desattack PRIVATE cli)
+    target_link_libraries(desattack PRIVATE des des_warnings Threads::Threads)
+
+    add_executable(linattack attack/linattack.c attack/lin_des.c)
+    target_include_directories(linattack PRIVATE src)
+    target_link_libraries(linattack PRIVATE des des_warnings)
 endif()
 
 # ---------------------------------------------------------------------------

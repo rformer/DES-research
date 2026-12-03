@@ -34,6 +34,8 @@ The project has two purposes, and both are equal requirements:
 >
 > This notice must appear in the README, in the public header, and in `descli --help`.
 
+The published shortcut attacks — linear (Matsui, ~2⁴³ known plaintexts), differential (Biham–Shamir, ~2⁴⁷ chosen plaintexts) and Davies–Murphy — need far more same-key data than real traffic ever provides, so the practical threat against a captured `(plaintext, ciphertext)` pair is plain exhaustive key search over the 2⁵⁶ keyspace (2⁵⁵ with the complementation property). See [docs/CRYPTANALYSIS.md](CRYPTANALYSIS.md) and the `attack/` demos.
+
 ---
 
 ## 2. Standards & references
@@ -158,6 +160,8 @@ EDE as in [SP800-67]:
 
 - Any other key length returns `DES_ERR_KEYLEN`.
 - With `DES_FLAG_STRICT`: reject K1 == K2 or K2 == K3 (since that collapses to single DES), reject the 8-byte option, and reject weak subkeys.
+
+**Effective security.** Meet-in-the-middle attacks mean TDEA's strength is well below its key length: 3-key TDEA is ~112 bits (not 168), and 2-key TDEA is ~80 bits against large known-plaintext sets (van Oorschot–Wiener), which is why NIST deprecates 2-key harder. Neither is brute-forceable today, but the 64-bit block (Sweet32) is the practical weakness for both. See [docs/CRYPTANALYSIS.md](CRYPTANALYSIS.md) §F.
 
 ---
 

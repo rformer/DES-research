@@ -23,6 +23,7 @@ for legacy interop. See [docs/SPEC.md](docs/SPEC.md) for the full specification.
 | Modes (ECB, CBC, CFB-64, OFB, CTR) + streaming / one-shot API | done |
 | PKCS#7 padding | done |
 | `descli` command-line tool | done |
+| Cryptanalysis demos (`desattack`, `linattack`) | done |
 
 ## Build and test
 
@@ -38,6 +39,7 @@ ctest --test-dir build -C Debug --output-on-failure
 | `DES_ENABLE_TRACE` | OFF | Compile in the per-round trace hook (`des_set_trace`, `descli --trace`) |
 | `DES_BUILD_CLI` | ON | Build `descli` |
 | `DES_SANITIZE` | OFF | AddressSanitizer + UBSan (gcc/clang) |
+| `DES_BUILD_ATTACK` | ON | Build the cryptanalysis demo tools |
 | `DES_BUILD_TESTS` | ON when top-level | Build `des_tests` |
 
 ## Example
@@ -107,6 +109,17 @@ leaves a partial or overwritten file. See `descli --help` for every option.
   OpenSSL interop through `--hex`, random IVs, exit codes, no leftover files).
 - Weak and semi-weak keys are checked by their defining property
   (E_k(E_k(x)) = x), not just by listing them.
+
+## Cryptanalysis demos
+
+`attack/` holds two teaching tools showing how a DES key is recovered from
+known plaintext. See [docs/CRYPTANALYSIS.md](docs/CRYPTANALYSIS.md).
+
+```sh
+desattack --selftest --unknown-bits 24 --threads 8   # exhaustive search (windowed)
+linattack --lat                                       # S-box biases; confirms S5 = 20/64
+linattack --recover --rounds 1                        # Matsui Algorithm 1 success vs data
+```
 
 ## Continuous integration
 

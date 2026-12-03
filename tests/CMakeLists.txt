@@ -17,6 +17,17 @@ foreach(suite IN ITEMS tables kat keys tdes modes padding cavp)
     add_test(NAME des.${suite} COMMAND des_tests ${suite})
 endforeach()
 
+if(TARGET desattack)
+    add_test(NAME attack.bruteforce COMMAND desattack --selftest --unknown-bits 16 --threads 4)
+    add_test(NAME attack.bruteforce_comp COMMAND desattack --selftest --unknown-bits 16 --complement)
+endif()
+if(TARGET linattack)
+    add_test(NAME attack.lat COMMAND linattack --lat)
+    add_test(NAME attack.linear_measure COMMAND linattack --measure --rounds 2 --trials 60)
+    # Algorithm 1 must reach 100% once there are enough pairs (large S5 bias).
+    add_test(NAME attack.linear_recover COMMAND linattack --recover --rounds 1 --pairs 256 --trials 200)
+    set_tests_properties(attack.linear_recover PROPERTIES PASS_REGULAR_EXPRESSION "256   100.0%")
+endif()
 if(TARGET descli)
     add_test(NAME descli.cli
         COMMAND ${CMAKE_COMMAND}
