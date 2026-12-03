@@ -42,5 +42,6 @@ void suite_keys(void);
 void suite_tdes(void);
 void suite_modes(void);
 void suite_padding(void);
+void suite_cavp(void);
 
 #endif /* DES_TEST_H */

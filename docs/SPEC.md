@@ -409,8 +409,9 @@ tests/
   test_tdes.c                # TDEA vectors + keying options
   test_modes.c               # reference mode vectors, CTR, round-trip, streaming, in-place
   test_padding.c             # also: API arguments, buffer sizing, stream rules
-  vectors/                   # CAVP .rsp files (unmodified) + parser;
-                             # gen_openssl_vectors.py -> openssl_vectors.h
+  test_cavp.c                # NIST CAVP KAT + MMT files, parsed at run time
+  vectors/cavp/              # CAVP .rsp files (unmodified)
+  vectors/                   #                              # gen_openssl_vectors.py -> openssl_vectors.h
   cli/run_cli_tests.cmake    # CTest script driving descli
 docs/
   SPEC.md

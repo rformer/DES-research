@@ -12,6 +12,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 option(DES_BUILD_SHARED "Build the des library as a shared library" OFF)
 option(DES_BUILD_CLI    "Build the descli command-line tool"          ON)
 option(DES_ENABLE_TRACE "Compile in the per-round trace hook"         OFF)
+option(DES_SANITIZE     "Build with AddressSanitizer + UBSan (gcc/clang)" OFF)
 
 if(PROJECT_IS_TOP_LEVEL)
     option(DES_BUILD_TESTS "Build the test suite" ON)
@@ -31,6 +32,14 @@ if(MSVC)
 else()
     target_compile_options(des_warnings INTERFACE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+
+if(DES_SANITIZE)
+    if(MSVC)
+        message(FATAL_ERROR "DES_SANITIZE is for gcc and clang")
+    endif()
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
 endif()
 
 # ---------------------------------------------------------------------------

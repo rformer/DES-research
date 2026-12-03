@@ -5,12 +5,15 @@ add_executable(des_tests
     test_keys.c
     test_tdes.c
     test_modes.c
-    test_padding.c)
+    test_padding.c
+    test_cavp.c)
 
 target_link_libraries(des_tests PRIVATE des des_warnings)
 target_include_directories(des_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(des_tests PRIVATE
+    DES_CAVP_DIR="${CMAKE_CURRENT_SOURCE_DIR}/vectors/cavp")
 
-foreach(suite IN ITEMS tables kat keys tdes modes padding)
+foreach(suite IN ITEMS tables kat keys tdes modes padding cavp)
     add_test(NAME des.${suite} COMMAND des_tests ${suite})
 endforeach()
 

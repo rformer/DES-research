@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.bat text eol=crlf
+# NIST files are kept byte-for-byte as published (CRLF).
+tests/vectors/cavp/*.rsp -text

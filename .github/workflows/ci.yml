@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-msvc:
+    name: Windows MSVC (${{ matrix.name }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: static
+            flags: ""
+          - name: shared
+            flags: "-DDES_BUILD_SHARED=ON"
+          - name: trace
+            flags: "-DDES_ENABLE_TRACE=ON"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -A x64 ${{ matrix.flags }}
+      - name: Build and test (Debug)
+        run: |
+          cmake --build build --config Debug --parallel
+          ctest --test-dir build -C Debug --output-on-failure
+      - name: Build and test (Release)
+        run: |
+          cmake --build build --config Release --parallel
+          ctest --test-dir build -C Release --output-on-failure
+
+  unix:
+    name: ${{ matrix.os }} ${{ matrix.cc }} (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, cc: gcc,   name: release,   flags: "-DCMAKE_BUILD_TYPE=Release" }
+          - { os: ubuntu-latest, cc: gcc,   name: sanitize,  flags: "-DCMAKE_BUILD_TYPE=Debug -DDES_SANITIZE=ON -DDES_ENABLE_TRACE=ON" }
+          - { os: ubuntu-latest, cc: clang, name: release,   flags: "-DCMAKE_BUILD_TYPE=Release" }
+          - { os: ubuntu-latest, cc: clang, name: sanitize,  flags: "-DCMAKE_BUILD_TYPE=Debug -DDES_SANITIZE=ON -DDES_ENABLE_TRACE=ON" }
+          - { os: ubuntu-latest, cc: gcc,   name: shared,    flags: "-DCMAKE_BUILD_TYPE=Release -DDES_BUILD_SHARED=ON" }
+          - { os: macos-latest,  cc: clang, name: release,   flags: "-DCMAKE_BUILD_TYPE=Release" }
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build ${{ matrix.flags }}
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  vectors:
+    name: OpenSSL vectors are reproducible
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate and compare
+        working-directory: tests/vectors
+        run: |
+          openssl version
+          python3 gen_openssl_vectors.py --out /tmp/openssl_vectors.h --modes-out /tmp/mode_vectors.h
+          # The header names the OpenSSL version; compare everything else.
+          diff <(grep -v '^/\* Reference implementation' openssl_vectors.h) \
+               <(grep -v '^/\* Reference implementation' /tmp/openssl_vectors.h)
+          diff <(grep -v '^/\* Reference implementation' mode_vectors.h) \
+               <(grep -v '^/\* Reference implementation' /tmp/mode_vectors.h)

@@ -35,6 +35,7 @@ static const struct {
     { "tdes",   suite_tdes   },
     { "modes",  suite_modes  },
     { "padding", suite_padding },
+    { "cavp",   suite_cavp   },
 };
 
 #define NSUITES (sizeof SUITES / sizeof SUITES[0])
